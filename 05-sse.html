@@ -33,7 +33,7 @@ id: 42
 
     <section>
         <h3>Configuration du serveur SSE</h3>
-        <pre class="language-typescript"><code class="language-typescript">import express, { Request, Response } from 'express';
+        <pre class="language-typescript"><code class="language-typescript">import express, { type Request, type Response } from 'express';
 
 const app = express();
 const clients = new Set&lt;Response&gt;();

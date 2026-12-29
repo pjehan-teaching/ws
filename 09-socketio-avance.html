@@ -68,7 +68,7 @@ const notifSocket = io('http://localhost:3000/notifications');</code></pre>
     <section>
         <h3>Middleware d'authentification</h3>
         <p>Les middlewares Socket.io s'exécutent à chaque nouvelle connexion, avant l'événement <code>connection</code> :</p>
-        <pre class="language-typescript"><code class="language-typescript">import { Socket } from 'socket.io';
+        <pre class="language-typescript"><code class="language-typescript">import type { Socket } from 'socket.io';
 
 io.use((socket: Socket, next) => {
   const token = socket.handshake.auth.token as string | undefined;

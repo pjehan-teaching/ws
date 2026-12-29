@@ -105,10 +105,10 @@ npm install --save-dev typescript @types/node @types/express</code></pre>
         <p>Nous allons utiliser cette structure pour chaque exercice du cours :</p>
         <pre class="language-shell"><code class="language-shell">projet/
 ├── src/
-│   └── client/
-│       └── index.html
-│       └── main.ts
-│   ├── server/
+│   ├── client/
+│   │   ├── index.html
+│   │   └── main.ts
+│   └── server/
 │       └── server.ts
 ├── package.json
 └── tsconfig.json</code></pre>
@@ -116,12 +116,12 @@ npm install --save-dev typescript @types/node @types/express</code></pre>
 
     <section>
         <h3>Mise en place de l'environnement</h3>
-        <p>Nous allons maintenant modifier le fichier package.json :</p>
+        <p>Ajoutons les scripts et le type de module au fichier <code>package.json</code> :</p>
         <pre class="language-json"><code class="language-json">{
     "scripts": {
-        "watch:server": "node --watch --import=tsx src/server/server.ts",
+        "watch:server": "node --watch src/server/server.ts",
         "watch:client": "tsc --watch",
-        "typescript": "npx tsc --noEmit"
+        "typescript": "tsc --noEmit"
     },
     "type": "module"
 }</code></pre>
@@ -129,10 +129,11 @@ npm install --save-dev typescript @types/node @types/express</code></pre>
 
     <section>
         <h3>Configuration TypeScript</h3>
+        <p>Ce fichier configure la compilation du <strong>client</strong> : le serveur, lui, est exécuté directement par Node.js.</p>
         <pre class="language-json"><code class="language-json">// tsconfig.json
 {
   "compilerOptions": {
-    "rootDir": "src/",
+    "rootDir": "src/client/",
     "outDir": "src/client/dist/",
     "target": "ES2020",
     "module": "esnext",
@@ -163,6 +164,10 @@ app.use(express.json());
 app.use(express.static(path.join(import.meta.dirname, '../client')));
 
 app.listen(3000);</code></pre>
+        <p>Node.js <strong>efface</strong> les types sans les vérifier : un import de type doit être marqué <code class="language-typescript">import type</code> (ou <code class="language-typescript">{ type Request }</code>), sinon Node cherche une valeur qui n'existe pas à l'exécution.</p>
+        <footer>
+            <a href="https://nodejs.org/api/typescript.html#type-stripping" class="info" target="_blank">Node.js : Type stripping</a>
+        </footer>
     </section>
 
     <section>
@@ -174,13 +179,13 @@ app.listen(3000);</code></pre>
     &lt;meta charset="UTF-8"&gt;
     &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
     &lt;title&gt;Document&lt;/title&gt;
-    &lt;script type="module" src="main.js" defer>&lt;/script&gt;
+    &lt;script type="module" src="dist/main.js"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
     &lt;h1&gt;It works!&lt;/h1&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
-        <pre class="language-js"><code class="language-js">// src/client/main.ts
+        <pre class="language-typescript"><code class="language-typescript">// src/client/main.ts
 console.log('Hello, World!');</code></pre>
     </section>
 
