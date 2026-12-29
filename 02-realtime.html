@@ -7,7 +7,7 @@
     <section>
         <h3>Qu'est-ce que le temps réel ?</h3>
         <p>Une application web <strong>temps réel</strong> est capable de transmettre des informations à ses utilisateurs <strong>instantanément</strong>, sans qu'ils aient besoin de recharger la page.</p>
-        <p>Le défi est de taille car le protocole HTTP est fondamentalement <strong>unidirectionnel</strong> : c'est toujours le client qui initie la communication.</p>
+        <p>Le défi est de taille car, en HTTP, c'est toujours le <strong>client</strong> qui initie l'échange : le serveur ne fait que répondre.</p>
     </section>
 
     <section>
@@ -28,7 +28,7 @@
         <ol>
             <li>Le client envoie une <strong>requête</strong> au serveur</li>
             <li>Le serveur traite la requête et renvoie une <strong>réponse</strong></li>
-            <li>La connexion est <strong>fermée</strong></li>
+            <li>L'échange est <strong>terminé</strong> (la connexion TCP peut être réutilisée, mais le serveur n'a plus rien à envoyer)</li>
         </ol>
         <p>Le serveur ne peut pas contacter le client de sa propre initiative : il doit <strong>attendre d'être sollicité</strong>.</p>
     </section>
@@ -59,17 +59,17 @@
             <tbody>
                 <tr>
                     <td>Polling</td>
-                    <td>Client → Serveur</td>
+                    <td>Serveur → Client (à la demande)</td>
                     <td>Élevée</td>
                 </tr>
                 <tr>
                     <td>Long Polling</td>
-                    <td>Client → Serveur</td>
-                    <td>Moyenne</td>
+                    <td>Serveur → Client (à la demande)</td>
+                    <td>Faible</td>
                 </tr>
                 <tr>
                     <td>Server-Sent Events</td>
-                    <td>Serveur → Client</td>
+                    <td>Serveur → Client (push)</td>
                     <td>Faible</td>
                 </tr>
                 <tr>
