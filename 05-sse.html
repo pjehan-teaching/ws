@@ -42,7 +42,6 @@ app.get('/events', (req: Request, res: Response) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
-  res.setHeader('Access-Control-Allow-Origin', '*');
 
   // Envoyer un événement initial
   res.write('data: {"type":"connected"}\n\n');
@@ -57,7 +56,10 @@ app.get('/events', (req: Request, res: Response) => {
 
     <section>
         <h3>Envoyer des événements depuis le serveur</h3>
-        <pre class="language-typescript"><code class="language-typescript">function sendEvent(res: Response, data: unknown, event?: string): void {
+        <pre class="language-typescript"><code class="language-typescript">let nextId = 1;
+
+function sendEvent(res: Response, id: number, data: unknown, event?: string): void {
+  res.write(`id: ${id}\n`);
   if (event) {
     res.write(`event: ${event}\n`);
   }
@@ -65,7 +67,8 @@ app.get('/events', (req: Request, res: Response) => {
 }
 
 function broadcast(data: unknown, event?: string): void {
-  clients.forEach(client => sendEvent(client, data, event));
+  const id = nextId++;
+  clients.forEach(client => sendEvent(client, id, data, event));
 }
 
 // Exemple : envoyer l'heure serveur toutes les secondes
@@ -101,25 +104,23 @@ eventSource.onerror = () => {
 
     <section>
         <h3>Reconnexion automatique et ID d'événement</h3>
-        <p>SSE gère nativement la reconnexion. Le client renvoie le header <code>Last-Event-ID</code> pour ne pas manquer d'événements :</p>
+        <p>SSE gère nativement la reconnexion. Le client renvoie le header <code>Last-Event-ID</code> : le dernier <code>id:</code> reçu (d'où l'<code>id</code> envoyé par <code>sendEvent</code>).</p>
         <pre class="language-typescript"><code class="language-typescript">app.get('/events', (req: Request, res: Response) => {
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-
-  const lastId = req.headers['last-event-id'];
-
-  if (lastId) {
-    // Renvoyer les événements manqués depuis lastId
-    const missed = getMissedEvents(Number(lastId));
-    missed.forEach(event => {
-      res.write(`id: ${event.id}\n`);
-      res.write(`data: ${JSON.stringify(event.data)}\n\n`);
-    });
-  }
+  // ... mêmes headers que précédemment
 
   // Délai de reconnexion suggéré (ms)
   res.write('retry: 3000\n\n');
+
+  const lastId = req.headers['last-event-id'];
+  if (lastId) {
+    // Renvoyer les événements manqués (historique à conserver côté serveur)
+    getMissedEvents(Number(lastId)).forEach(e =>
+      sendEvent(res, e.id, e.data, e.event)
+    );
+  }
+
+  clients.add(res);
+  req.on('close', () => clients.delete(res));
 });</code></pre>
     </section>
 
@@ -139,11 +140,11 @@ eventSource.onerror = () => {
                 </tr>
                 <tr>
                     <td>Reconnexion automatique intégrée</td>
-                    <td>Pas de support Internet Explorer</td>
+                    <td>Pas d'en-têtes personnalisés côté client (ex : <code>Authorization</code>)</td>
                 </tr>
                 <tr>
                     <td>Support des événements nommés</td>
-                    <td>Limité à 6 connexions simultanées par navigateur (HTTP/1.1)</td>
+                    <td>En HTTP/1.1, 6 connexions maximum par domaine, tous onglets confondus</td>
                 </tr>
                 <tr>
                     <td>Transport HTTP standard (proxies, CDN)</td>
