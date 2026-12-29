@@ -32,7 +32,7 @@
         <ul>
             <li>Un client Socket.io ne peut pas se connecter à un serveur WebSocket natif (et vice-versa)</li>
             <li>Le premier échange se fait toujours en <strong>HTTP long polling</strong>, avant de basculer sur WebSocket</li>
-            <li>Ce comportement peut être forcé : <code>transports: ['websocket']</code></li>
+            <li>Ce comportement se modifie avec l'option <code>transports: ['websocket']</code> (WebSocket directement)</li>
         </ul>
     </section>
 
@@ -41,10 +41,9 @@
         <pre class="language-shell"><code class="language-shell"># Côté serveur
 npm install socket.io
 
-# Côté client (si module bundler)
-npm install socket.io-client
-
-# Types TypeScript inclus dans le package socket.io</code></pre>
+# Côté client : pour les types TypeScript
+# (le code est chargé dans le navigateur via une importmap)
+npm install socket.io-client</code></pre>
         <p>Socket.io v4 inclut les types TypeScript nativement, aucune installation de <code>@types</code> supplémentaire n'est nécessaire.</p>
     </section>
 
@@ -54,14 +53,10 @@ npm install socket.io-client
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 
-const app = express();
+const app = express(); // + express.static, comme au chapitre 2
 const httpServer = createServer(app);
-const io = new Server(httpServer, {
-  cors: {
-    origin: 'http://localhost:3000',
-    methods: ['GET', 'POST']
-  }
-});
+// Client servi par ce même serveur : pas de CORS à configurer
+const io = new Server(httpServer);
 
 io.on('connection', (socket) => {
   console.log(`Client connecté : ${socket.id}`);
@@ -109,10 +104,9 @@ httpServer.listen(3000);</code></pre>
 &lt;/script&gt;</code></pre>
         <pre class="language-typescript" style="max-height: 40vh"><code class="language-typescript">import { io, Socket } from 'socket.io-client';
 
-const socket: Socket = io('http://localhost:3000', {
-  autoConnect: true,
-  reconnection: true,
-  reconnectionAttempts: 5,
+// Sans URL : connexion à l'origine de la page
+const socket: Socket = io({
+  reconnectionAttempts: 5, // Infinity par défaut
   reconnectionDelay: 1000
 });
 
