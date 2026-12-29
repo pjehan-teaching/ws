@@ -249,11 +249,11 @@ async function relayDatagrams(session: WebTransportSession) {
         <pre class="language-typescript"><code class="language-typescript">function hexToBytes(hex: string): Uint8Array&lt;ArrayBuffer&gt; {
   return new Uint8Array(hex.match(/../g)!.map((byte) =&gt; parseInt(byte, 16)));
 }
-
 async function connect(): Promise&lt;WebTransport&gt; {
   const { hash } = await fetch('/api/cert-hash').then((res) =&gt; res.json());
   const transport = new WebTransport('https://127.0.0.1:4433/chat', {
-    serverCertificateHashes: [{ algorithm: 'sha-256', value: hexToBytes(hash) }]
+    serverCertificateHashes: [ // En prod : inutile avec Let's Encrypt
+      { algorithm: 'sha-256', value: hexToBytes(hash) }]
   });
   await transport.ready;
   transport.closed.catch((error) =&gt; console.error('Connexion perdue :', error));
