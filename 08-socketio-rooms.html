@@ -147,15 +147,16 @@ const history = new Map&lt;string, Message[]&gt;();
 function saveMessage(message: Message): void {
   const roomHistory = history.get(message.roomName) ?? [];
   roomHistory.push(message);
-  // Garder les 50 derniers messages par room
-  history.set(message.roomName, roomHistory.slice(-50));
+  history.set(message.roomName, roomHistory.slice(-50)); // 50 derniers
 }
 
-// Envoyer l'historique lors d'une connexion à une room
-socket.on('room:join', (roomName: string) => {
-  socket.join(roomName);
-  const roomHistory = history.get(roomName) ?? [];
-  socket.emit('room:history', roomHistory);
+io.on('connection', (socket) => {
+  // Envoyer l'historique à l'arrivée dans une room
+  socket.on('room:join', (roomName: string) => {
+    socket.join(roomName);
+    socket.emit('room:history', history.get(roomName) ?? []);
+  });
+  // Et dans le handler 'room:message' : saveMessage(message) avant l'emit
 });</code></pre>
     </section>
 
@@ -180,7 +181,7 @@ socket.on('room:join', (roomName: string) => {
                 <li>Afficher la <strong>liste des rooms actives</strong> avec leur nombre de participants (mise à jour en temps réel)</li>
                 <li>Ajouter la <strong>liste des participants</strong> dans le panneau latéral de chaque room</li>
                 <li>Implémenter l'<strong>historique des messages</strong> : les 50 derniers messages s'affichent à l'arrivée dans une room</li>
-                <li>Gérer proprement la <strong>déconnexion</strong> : retirer l'utilisateur de toutes ses rooms et notifier les membres</li>
+                <li>Gérer proprement la <strong>déconnexion</strong> : notifier les membres de chacune de ses rooms (Socket.io l'en retire automatiquement)</li>
             </ol>
         </div>
     </section>
