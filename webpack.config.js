@@ -36,7 +36,7 @@ module.exports = {
                 use: [{
                     loader: 'url-loader',
                     options: {
-                        limit: 8000,
+                        limit: false,
                         name: '../images/[name].[ext]'
                     }
                 }]
