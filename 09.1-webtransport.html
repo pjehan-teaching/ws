@@ -1,0 +1,364 @@
+<section id="webtransport">
+
+    <section>
+        <h2>WebTransport</h2>
+    </section>
+
+    <section>
+        <h3>Présentation</h3>
+        <p><strong>WebTransport</strong> est une API standard du navigateur qui ouvre une connexion <strong>bidirectionnelle</strong> avec un serveur, comme WebSocket, mais au-dessus de <strong>HTTP/3</strong> et du protocole <strong>QUIC</strong>.</p>
+        <p>Une même connexion peut transporter :</p>
+        <ul>
+            <li>plusieurs <strong>flux</strong> fiables et indépendants</li>
+            <li>des <strong>datagrammes</strong> non fiables, pour les données qui se périment vite</li>
+        </ul>
+        <p><mark>WebTransport est disponible dans tous les navigateurs principaux depuis mars 2026</mark> (Chrome 97, Firefox 114, Safari 26.4).</p>
+        <footer>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API" class="info" target="_blank">MDN : WebTransport API</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Rappel : TCP et UDP</h3>
+        <table style="font-size: 0.8em;">
+            <thead>
+                <tr><th></th><th>TCP</th><th>UDP</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Connexion</strong></td><td>Établie au préalable (handshake)</td><td>Aucune : chaque paquet part seul</td></tr>
+                <tr><td><strong>Livraison</strong></td><td>Garantie : les paquets perdus sont renvoyés</td><td>Non garantie : un paquet perdu est perdu</td></tr>
+                <tr><td><strong>Ordre</strong></td><td>Garanti</td><td>Non garanti</td></tr>
+                <tr><td><strong>Contrôle de congestion</strong></td><td>Intégré</td><td>À la charge de l'application</td></tr>
+                <tr><td><strong>En-tête</strong></td><td>20 octets minimum</td><td>8 octets</td></tr>
+                <tr><td><strong>Usages</strong></td><td>Web (HTTP/1 et 2), e-mail, SSH</td><td>DNS, visioconférence, jeux en ligne</td></tr>
+            </tbody>
+        </table>
+        <p>QUIC part d'UDP et <strong>reconstruit</strong> la fiabilité, l'ordre et le contrôle de congestion, mais flux par flux.</p>
+    </section>
+
+    <section>
+        <h3>QUIC et HTTP/3</h3>
+        <p><strong>QUIC</strong> remplace TCP sous HTTP/3. Il fonctionne au-dessus d'<strong>UDP</strong> et apporte :</p>
+        <ul>
+            <li>un chiffrement <strong>TLS 1.3 intégré</strong> : pas de connexion en clair possible</li>
+            <li>des <strong>flux indépendants</strong> dans une même connexion</li>
+            <li>une connexion plus rapide à établir</li>
+            <li>la <strong>migration de connexion</strong> : passer du Wi-Fi à la 4G sans coupure</li>
+        </ul>
+        <div class="block">
+            <h4>Blocage en tête de ligne</h4>
+            <p>Avec TCP, un paquet perdu bloque <strong>tout</strong> ce qui suit. Avec QUIC, seul le flux concerné attend.</p>
+        </div>
+        <footer>
+            <a href="https://www.rfc-editor.org/rfc/rfc9000" class="info" target="_blank">RFC 9000 : QUIC</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>WebSocket ou WebTransport ?</h3>
+        <table>
+            <thead>
+                <tr><th></th><th>WebSocket</th><th>WebTransport</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Transport</strong></td><td>TCP</td><td>QUIC (UDP)</td></tr>
+                <tr><td><strong>Flux</strong></td><td>Un seul, ordonné</td><td>Plusieurs, indépendants</td></tr>
+                <tr><td><strong>Fiabilité</strong></td><td>Toujours fiable</td><td>Au choix : flux fiables ou datagrammes</td></tr>
+                <tr><td><strong>Unité d'échange</strong></td><td>Messages</td><td>Octets (à découper soi-même)</td></tr>
+                <tr><td><strong>Chiffrement</strong></td><td>Optionnel (<code>ws://</code>)</td><td>Obligatoire</td></tr>
+                <tr><td><strong>Serveurs</strong></td><td>Partout</td><td>Encore rares</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h3>Trois façons d'échanger</h3>
+        <table>
+            <thead>
+                <tr><th>Mode</th><th>Garanties</th><th>Exemples</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Datagrammes</strong></td><td>Ni livraison ni ordre garantis</td><td>Positions d'un jeu, curseurs, audio</td></tr>
+                <tr><td><strong>Flux unidirectionnel</strong></td><td>Fiable et ordonné, un seul sens</td><td>Un message de chat, un fichier</td></tr>
+                <tr><td><strong>Flux bidirectionnel</strong></td><td>Fiable et ordonné, deux sens</td><td>Requête et réponse</td></tr>
+            </tbody>
+        </table>
+        <p>Ouvrir un flux ne coûte presque rien : on peut en ouvrir <strong>un par message</strong>. La fin du flux marque alors la fin du message.</p>
+    </section>
+
+    <section>
+        <h3>Côté serveur : la bibliothèque</h3>
+        <p>Node.js ne propose pas encore de serveur WebTransport natif. On utilise <code>@fails-components/webtransport</code>, avec son module natif HTTP/3 :</p>
+        <pre class="language-shell"><code class="language-shell">npm install @fails-components/webtransport
+npm install @fails-components/webtransport-transport-http3-quiche</code></pre>
+        <p>Le module natif est fourni précompilé pour Linux, macOS et Windows (x64, et ARM sous Linux et macOS).</p>
+        <footer>
+            <a href="https://github.com/fails-components/webtransport" class="info" target="_blank">GitHub : fails-components/webtransport</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Un certificat pour le développement</h3>
+        <p>QUIC impose TLS, même en local. Le navigateur accepte un certificat <strong>auto-signé</strong> si on lui fournit son empreinte, à condition qu'il utilise une clé <strong>ECDSA P-256</strong> et soit valide <strong>moins de 14 jours</strong> :</p>
+        <pre class="language-shell"><code class="language-shell">openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+  -nodes -keyout key.pem -out cert.pem -days 10 \
+  -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1"</code></pre>
+        <p>Il faut le <strong>régénérer</strong> tous les 10 jours. Ajoutez <code>*.pem</code> au <code>.gitignore</code>.</p>
+        <footer>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport/WebTransport#servercertificatehashes" class="info" target="_blank">MDN : serverCertificateHashes</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Lire le certificat</h3>
+        <p>Le serveur charge le certificat et calcule son <strong>empreinte SHA-256</strong>, que le navigateur devra connaître :</p>
+        <pre class="language-typescript"><code class="language-typescript">import express from 'express';
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { X509Certificate } from 'node:crypto';
+import { Http3Server } from '@fails-components/webtransport';
+import type { WebTransportSession } from '@fails-components/webtransport';
+
+const cert = readFileSync('cert.pem', 'utf8');
+const privKey = readFileSync('key.pem', 'utf8');
+const certHash = new X509Certificate(cert).fingerprint256.replaceAll(':', '');</code></pre>
+        <footer>
+            <a href="https://nodejs.org/api/crypto.html#class-x509certificate" class="info" target="_blank">Node.js : X509Certificate</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Servir la page et l'empreinte</h3>
+        <p>Un serveur Express classique sert les fichiers clients et transmet l'empreinte :</p>
+        <pre class="language-typescript"><code class="language-typescript">const app = express();
+app.use(express.static(path.join(import.meta.dirname, '../client')));
+app.get('/api/cert-hash', (req, res) =&gt; {
+  res.json({ hash: certHash });
+});
+app.listen(3000);</code></pre>
+    </section>
+
+    <section>
+        <h3>Démarrer le serveur WebTransport</h3>
+        <pre class="language-typescript"><code class="language-typescript">const server = new Http3Server({
+  port: 4433,
+  host: '127.0.0.1',
+  secret: 'une-valeur-aleatoire',
+  cert,
+  privKey
+});
+
+server.startServer();
+await server.ready;
+console.log('Serveur WebTransport prêt sur le port UDP 4433');</code></pre>
+        <ul>
+            <li>Le serveur écoute en <strong>UDP</strong> : sur un autre port que le serveur Express (TCP 3000)</li>
+            <li><code>secret</code> sert au protocole QUIC : choisissez une valeur aléatoire</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Accepter les sessions</h3>
+        <p>Chaque connexion d'un navigateur est une <strong>session</strong>. <code>sessionStream()</code> renvoie un flux de sessions pour un chemin donné :</p>
+        <pre class="language-typescript"><code class="language-typescript">// En fin de fichier : cette boucle ne se termine jamais
+const sessions = new Set&lt;WebTransportSession&gt;();
+const sessionReader = (await server.sessionStream('/chat')).getReader();
+
+while (true) {
+  const { done, value } = await sessionReader.read();
+  if (done) break;
+  handleSession(value).catch((err) =&gt; console.error('Erreur de session :', err));
+}</code></pre>
+        <p>Tout passe par des <code>ReadableStream</code> : on lit avec <code>getReader()</code> et <code>read()</code>, jusqu'à <code>done</code>.</p>
+        <footer>
+            <a href="https://developer.mozilla.org/fr/docs/Web/API/ReadableStream" class="info" target="_blank">MDN : ReadableStream</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Gérer une session</h3>
+        <pre class="language-typescript"><code class="language-typescript">async function handleSession(session: WebTransportSession) {
+  await session.ready;
+  sessions.add(session);
+
+  // closed est rejetée si la session se termine brutalement (onglet fermé...)
+  session.closed.catch(() =&gt; {}).finally(() =&gt; {
+    sessions.delete(session);
+    writers.delete(session);
+  });
+
+  relayDatagrams(session).catch(() =&gt; {});
+  await receiveMessages(session);
+}</code></pre>
+        <p><code>relayDatagrams</code> et <code>receiveMessages</code> sont détaillées dans les slides suivantes.</p>
+    </section>
+
+    <section>
+        <h3>Recevoir un message</h3>
+        <p>Chaque message du chat arrive dans son propre <strong>flux unidirectionnel</strong> :</p>
+        <pre class="language-typescript"><code class="language-typescript">async function receiveMessages(session: WebTransportSession) {
+  const reader = session.incomingUnidirectionalStreams.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    // Un flux = un message : on le lit jusqu'au bout
+    const text = await new Response(value).text();
+    broadcast(text);
+  }
+}</code></pre>
+        <p><code>new Response(stream).text()</code> lit tout le flux et décode les octets en texte.</p>
+    </section>
+
+    <section>
+        <h3>Diffuser un message</h3>
+        <p>Pour répondre, le serveur ouvre à son tour un flux vers chaque session :</p>
+        <pre class="language-typescript"><code class="language-typescript">async function sendText(session: WebTransportSession, text: string) {
+  const stream = await session.createUnidirectionalStream();
+  const writer = stream.getWriter();
+  await writer.write(new TextEncoder().encode(text));
+  await writer.close(); // fin du flux = fin du message
+}
+
+function broadcast(text: string): void {
+  for (const session of sessions) {
+    sendText(session, text).catch(() =&gt; {}); // session fermée entre-temps
+  }
+}</code></pre>
+    </section>
+
+    <section>
+        <h3>Relayer les datagrammes</h3>
+        <p>Les datagrammes reçus sont renvoyés aux autres sessions, sans garantie d'arrivée :</p>
+        <pre class="language-typescript"><code class="language-typescript">type Writer = WritableStreamDefaultWriter&lt;Uint8Array&gt;;
+const writers = new Map&lt;WebTransportSession, Writer&gt;();
+async function relayDatagrams(session: WebTransportSession) {
+  writers.set(session, session.datagrams.createWritable().getWriter());
+  const reader = session.datagrams.readable.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    for (const [other, writer] of writers) {
+      if (other !== session) writer.write(value).catch(() =&gt; {});
+    }
+  }
+}</code></pre>
+    </section>
+
+    <section>
+        <h3>Client : se connecter</h3>
+        <pre class="language-typescript"><code class="language-typescript">function hexToBytes(hex: string): Uint8Array&lt;ArrayBuffer&gt; {
+  return new Uint8Array(hex.match(/../g)!.map((byte) =&gt; parseInt(byte, 16)));
+}
+
+async function connect(): Promise&lt;WebTransport&gt; {
+  const { hash } = await fetch('/api/cert-hash').then((res) =&gt; res.json());
+  const transport = new WebTransport('https://127.0.0.1:4433/chat', {
+    serverCertificateHashes: [{ algorithm: 'sha-256', value: hexToBytes(hash) }]
+  });
+  await transport.ready;
+  transport.closed.catch((error) =&gt; console.error('Connexion perdue :', error));
+  return transport;
+}</code></pre>
+        <p>L'URL est en <code>https://</code> avec un port explicite. On utilise <code>127.0.0.1</code> : <code>localhost</code> peut être résolu en IPv6, où le serveur n'écoute pas.</p>
+        <footer>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport/WebTransport" class="info" target="_blank">MDN : constructeur WebTransport()</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Client : envoyer un message</h3>
+        <p>Comme sur le serveur, un message = un flux unidirectionnel :</p>
+        <pre class="language-typescript"><code class="language-typescript">async function sendMessage(transport: WebTransport, text: string) {
+  const stream = await transport.createUnidirectionalStream();
+  const writer = stream.getWriter();
+  await writer.write(new TextEncoder().encode(text));
+  await writer.close();
+}</code></pre>
+        <p>Le code est le même des deux côtés : client et serveur manipulent les mêmes objets.</p>
+    </section>
+
+    <section>
+        <h3>Client : recevoir les messages</h3>
+        <pre class="language-typescript"><code class="language-typescript">async function receiveMessages(transport: WebTransport) {
+  const reader = transport.incomingUnidirectionalStreams.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    displayMessage(await new Response(value).text());
+  }
+}</code></pre>
+        <p>La boucle tourne tant que la connexion est ouverte : elle se termine (<code>done</code>) à la fermeture.</p>
+    </section>
+
+    <section>
+        <h3>Client : datagrammes</h3>
+        <p>Exemple : partager la position de la souris, envoyée à chaque mouvement.</p>
+        <pre class="language-typescript"><code class="language-typescript">function sendPositions(transport: WebTransport): void {
+  const writer = transport.datagrams.writable.getWriter();
+  document.addEventListener('mousemove', (event) =&gt; {
+    const position = `${event.clientX},${event.clientY}`;
+    writer.write(new TextEncoder().encode(position));
+  });
+}</code></pre>
+        <p>Chaque position part dans un datagramme : rien n'est renvoyé en cas de perte.</p>
+    </section>
+
+    <section>
+        <h3>Client : datagrammes</h3>
+        <pre class="language-typescript"><code class="language-typescript">async function receivePositions(transport: WebTransport) {
+  const reader = transport.datagrams.readable.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const [x, y] = new TextDecoder().decode(value).split(',').map(Number);
+    moveCursor(x, y);
+  }
+}</code></pre>
+        <p>Une position perdue n'a pas d'importance : <mark>la suivante arrive quelques millisecondes plus tard</mark>.</p>
+        <footer>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport/datagrams" class="info" target="_blank">MDN : WebTransport.datagrams</a>
+        </footer>
+    </section>
+
+    <section>
+        <h3>Client : assembler</h3>
+        <pre class="language-typescript"><code class="language-typescript">connect().then((transport) =&gt; {
+  receiveMessages(transport);
+  receivePositions(transport);
+  sendPositions(transport);
+
+  document.getElementById('form')!.addEventListener('submit', (event) =&gt; {
+    event.preventDefault();
+    const input = document.getElementById('input') as HTMLInputElement;
+    sendMessage(transport, input.value);
+  });
+});</code></pre>
+        <p>Les fonctions <code>displayMessage(text)</code> et <code>moveCursor(x, y)</code> sont à écrire : elles ne font que mettre la page à jour.</p>
+    </section>
+
+    <section>
+        <h3>Limites</h3>
+        <ul>
+            <li>Certains réseaux d'entreprise <strong>bloquent UDP</strong> : prévoir un repli sur WebSocket</li>
+            <li>Côté serveur, l'écosystème est <strong>jeune</strong> : pas de support natif dans Node.js</li>
+            <li>Les certificats de développement expirent au bout de <strong>14 jours</strong></li>
+            <li>L'API n'offre ni rooms, ni acquittements, ni reconnexion automatique. <strong>Socket.IO</strong> (depuis la version 4.7) peut utiliser WebTransport comme transport et les apporte, mais sans donner accès aux datagrammes</li>
+            <li>Les flux transportent des <strong>octets</strong> : il faut définir son propre format de messages</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Exercice</h3>
+        <p>Partir du chat WebTransport de ce chapitre et l'enrichir.</p>
+        <div class="instructions">
+            <ol>
+                <li>Générer le certificat, lancer le serveur et vérifier la connexion dans deux onglets</li>
+                <li>Écrire <code>displayMessage</code> et <code>moveCursor</code> : afficher un curseur par utilisateur connecté</li>
+                <li>Envoyer les messages en <strong>JSON</strong> (auteur, texte, date) plutôt qu'en texte brut</li>
+                <li>Limiter l'envoi des positions à <strong>30 par seconde</strong> et comparer le trafic dans les DevTools</li>
+                <li>Retirer le curseur d'un utilisateur quand sa session se ferme</li>
+            </ol>
+        </div>
+    </section>
+
+</section>

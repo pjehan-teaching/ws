@@ -6,7 +6,7 @@
 
     <section>
         <h3>Récapitulatif des techniques</h3>
-        <table>
+        <table style="font-size: 0.8em;">
             <thead>
                 <tr>
                     <th>Technique</th>
@@ -40,6 +40,11 @@
                     <td>Fonctionnalités avancées, fallback</td>
                     <td>Overhead, protocole non standard (client Socket.io requis)</td>
                 </tr>
+                <tr>
+                    <td><strong>WebTransport</strong></td>
+                    <td>Flux indépendants, datagrammes, QUIC</td>
+                    <td>Serveurs encore rares, UDP parfois bloqué</td>
+                </tr>
             </tbody>
         </table>
     </section>
@@ -53,6 +58,7 @@
             <li><strong>SSE</strong> : flux de données serveur → client uniquement (logs, métriques, feeds)</li>
             <li><strong>WebSocket natif</strong> : communication bidirectionnelle avec contrôle total, faible overhead</li>
             <li><strong>Socket.io</strong> : applications complexes avec rooms, reconnexion, multi-transport</li>
+            <li><strong>WebTransport</strong> : données à haute fréquence dont la perte est acceptable (jeux, curseurs, médias)</li>
         </ul>
     </section>
 
@@ -67,6 +73,7 @@
     │
     └── Bidirectionnel
         ├── WebSocket impossible (proxy, hébergeur) → Long polling
+        ├── Données fréquentes, pertes acceptables → WebTransport
         ├── Rooms, reconnexion, auth, fallback → Socket.io
         └── Contrôle total, faible overhead → WebSocket natif (ws)</code></pre>
     </section>
@@ -82,12 +89,12 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>2005</td>
-                    <td>Polling (AJAX)</td>
+                    <td>1999–2005</td>
+                    <td>Polling (XMLHttpRequest, popularisé avec AJAX)</td>
                 </tr>
                 <tr>
-                    <td>2006</td>
-                    <td>Long polling (Comet)</td>
+                    <td>1999–2006</td>
+                    <td>Long polling (popularisé avec Comet)</td>
                 </tr>
                 <tr>
                     <td>2006–2011</td>
@@ -102,25 +109,11 @@
                     <td>WebSocket (RFC 6455)</td>
                 </tr>
                 <tr>
-                    <td>2022</td>
-                    <td>WebTransport (HTTP/3, QUIC)</td>
+                    <td>2022–2026</td>
+                    <td>WebTransport (Chrome, puis tous les navigateurs)</td>
                 </tr>
             </tbody>
         </table>
-    </section>
-
-    <section>
-        <h3>Et demain ? WebTransport</h3>
-        <p><strong>WebTransport</strong> est une API récente basée sur <strong>HTTP/3 et QUIC</strong> (disponible dans Chrome et Firefox, compatibilité à vérifier) qui promet :</p>
-        <ul>
-            <li>Latence encore plus faible que WebSocket (pas de blocage en tête de file)</li>
-            <li>Multiplexage de flux indépendants</li>
-            <li>Support des datagrammes (UDP-like) pour les jeux</li>
-            <li>Meilleure gestion de la perte de paquets</li>
-        </ul>
-        <footer>
-            <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API" class="info" target="_blank">MDN : WebTransport API</a>
-        </footer>
     </section>
 
     <section>
@@ -132,6 +125,7 @@
             <li><a href="https://developer.mozilla.org/fr/docs/Web/API/WebSocket" target="_blank">MDN : WebSocket API</a></li>
             <li><a href="https://developer.mozilla.org/fr/docs/Web/API/Server-sent_events" target="_blank">MDN : Server-sent events</a></li>
             <li><a href="https://datatracker.ietf.org/doc/html/rfc6455" target="_blank">RFC 6455 : The WebSocket Protocol</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport_API" target="_blank">MDN : WebTransport API</a></li>
         </ul>
     </section>
 
@@ -147,7 +141,7 @@
                         <li>Un jeu multijoueur simple (morpion, puissance 4...)</li>
                     </ul>
                 </li>
-                <li>Justifier le choix de la <strong>technologie utilisée</strong> (Polling, SSE, WebSocket, Socket.io)</li>
+                <li>Justifier le choix de la <strong>technologie utilisée</strong> (Polling, SSE, WebSocket, Socket.io, WebTransport)</li>
                 <li>Le code TypeScript doit être <strong>correctement typé</strong></li>
                 <li>Documenter les choix d'architecture</li>
             </ol>
