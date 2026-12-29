@@ -22,7 +22,7 @@
                 </tr>
                 <tr>
                     <td><strong>Connexion</strong></td>
-                    <td>Connexion séparée par namespace</td>
+                    <td>Un socket par namespace, tous multiplexés sur une même connexion</td>
                     <td>Un socket peut rejoindre plusieurs rooms</td>
                 </tr>
                 <tr>
@@ -61,8 +61,8 @@ notifNsp.on('connection', (socket) => {
 });
 
 // Côté client
-const chatSocket = io('http://localhost:3000/chat');
-const notifSocket = io('http://localhost:3000/notifications');</code></pre>
+const chatSocket = io('/chat');
+const notifSocket = io('/notifications');</code></pre>
     </section>
 
     <section>
@@ -92,7 +92,7 @@ io.use((socket: Socket, next) => {
         <h3>Envoyer le token depuis le client</h3>
         <pre class="language-typescript"><code class="language-typescript">const token = localStorage.getItem('token') ?? '';
 
-const socket = io('http://localhost:3000', {
+const socket = io({
   auth: {
     token
   }
@@ -108,28 +108,23 @@ socket.on('connect_error', (error: Error) => {
 
     <section>
         <h3>Messages privés</h3>
-        <p>Chaque socket possède son propre ID qui peut servir d'adresse pour les messages privés :</p>
+        <p><code>socket.id</code> change à chaque reconnexion : chaque socket rejoint plutôt une room au nom de son utilisateur, qui sert d'adresse (et touche tous ses onglets).</p>
         <pre class="language-typescript"><code class="language-typescript">io.on('connection', (socket) => {
+  // Room personnelle, renseignée par le middleware d'authentification
+  socket.join(`user:${socket.data.username}`);
 
-  socket.on('private:message', (data: {
-    recipientId: string;
-    text: string;
-  }) => {
+  socket.on('private:message', (data: { to: string; text: string }) => {
     const message = {
       from: socket.data.username,
-      fromId: socket.id,
       text: data.text,
       timestamp: new Date().toISOString()
     };
 
-    // Envoyer au destinataire
-    io.to(data.recipientId).emit('private:message', message);
+    // Envoyer au destinataire (tous ses onglets)
+    io.to(`user:${data.to}`).emit('private:message', message);
 
     // Confirmer à l'émetteur
-    socket.emit('private:message:sent', {
-      to: data.recipientId,
-      ...message
-    });
+    socket.emit('private:message:sent', { to: data.to, ...message });
   });
 
 });</code></pre>
@@ -148,7 +143,7 @@ socket.on('connect_error', (error: Error) => {
 interface ClientToServerEvents {
   'chat:message': (data: { text: string }, callback: (res: { ok: boolean }) => void) => void;
   'room:join': (roomName: string) => void;
-  'private:message': (data: { recipientId: string; text: string }) => void;
+  'private:message': (data: { to: string; text: string }) => void;
 }
 
 interface SocketData {
@@ -156,15 +151,19 @@ interface SocketData {
   username: string;
 }
 
-const io = new Server&lt;ClientToServerEvents, ServerToClientEvents, {}, SocketData&gt;(httpServer);</code></pre>
+const io = new Server&lt;ClientToServerEvents, ServerToClientEvents, {}, SocketData&gt;(httpServer);
+
+// Côté client : les mêmes interfaces, dans l'ordre inverse
+const socket: Socket&lt;ServerToClientEvents, ClientToServerEvents&gt; = io();</code></pre>
     </section>
 
     <section>
         <h3>Gestion des erreurs et déconnexions</h3>
         <pre class="language-typescript"><code class="language-typescript">io.on('connection', (socket) => {
 
-  socket.on('disconnect', async (reason: string) => {
-    // Récupérer toutes les rooms du socket avant sa déconnexion
+  // 'disconnecting' : le socket est encore dans ses rooms
+  // (dans 'disconnect', socket.rooms est déjà vide)
+  socket.on('disconnecting', (reason: string) => {
     const rooms = [...socket.rooms].filter(r => r !== socket.id);
 
     for (const room of rooms) {
@@ -200,18 +199,19 @@ import { createAdapter, setupPrimary } from '@socket.io/cluster-adapter';
 if (cluster.isPrimary) {
   const numCPUs = availableParallelism();
 
-  for (let i = 0; i < numCPUs; i++) {
+  for (let i = 0; i &lt; numCPUs; i++) {
     cluster.fork({ PORT: 3000 + i }); // un worker par cœur, sur un port distinct
   }
 
   setupPrimary();
 } else {
-  // Dans chaque worker : le serveur Socket.io utilise l'adaptateur de cluster
-  const io = new Server(server, {
+  // Dans chaque worker : serveur HTTP écoutant sur process.env.PORT,
+  // et serveur Socket.io branché sur l'adaptateur de cluster
+  const io = new Server(httpServer, {
     adapter: createAdapter()
   });
 }</code></pre>
-        <p>Le tutoriel officiel présente cette étape comme la première brique du scaling horizontal : répartir la charge sur les cœurs d'une même machine, avant de répartir sur plusieurs machines physiques — où l'adaptateur Redis prend alors le relais.</p>
+        <p>Le répartiteur de charge placé devant les workers doit activer les <strong>sticky sessions</strong> : les requêtes HTTP long polling d'un client doivent toujours atteindre le même worker. Sur plusieurs machines, l'adaptateur Redis prend le relais.</p>
         <footer>
             <a href="https://socket.io/docs/v4/tutorial/step-9" class="info" target="_blank">Tutoriel officiel Socket.io : Scaling horizontally (étape 9)</a>
         </footer>
@@ -219,7 +219,7 @@ if (cluster.isPrimary) {
 
     <section>
         <h3>Scalabilité avec Redis Adapter</h3>
-        <p>Pour déployer Socket.io sur <strong>plusieurs instances</strong> Node.js, il faut synchroniser les événements entre les serveurs :</p>
+        <p>Pour déployer Socket.io sur <strong>plusieurs instances</strong> Node.js, il faut synchroniser les événements entre les serveurs (et garder les <strong>sticky sessions</strong>) :</p>
         <pre class="language-shell"><code class="language-shell">npm install @socket.io/redis-adapter redis</code></pre>
         <pre class="language-typescript"><code class="language-typescript">import { createClient } from 'redis';
 import { createAdapter } from '@socket.io/redis-adapter';
