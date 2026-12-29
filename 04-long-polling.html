@@ -161,7 +161,7 @@ listenForMessages();</code></pre>
     <section>
         <h3>Limites du long polling</h3>
         <ul>
-            <li>Les connexions ouvertes <strong>consomment des ressources</strong> serveur (mémoire, descripteurs de fichiers)</li>
+            <li>Les connexions ouvertes <strong>consomment des ressources</strong> serveur (mémoire, nombre limité de connexions simultanées par processus)</li>
             <li>La gestion des <strong>timeouts et reconnexions</strong> ajoute de la complexité</li>
             <li>Les <strong>proxies et load balancers</strong> peuvent couper les connexions trop longues</li>
             <li>Problème des <strong>messages perdus</strong> pendant la reconnexion</li>
