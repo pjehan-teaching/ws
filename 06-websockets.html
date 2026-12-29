@@ -17,7 +17,7 @@
         <h3>Le handshake HTTP → WebSocket</h3>
         <p>La connexion WebSocket démarre par une requête HTTP classique avec un header <code>Upgrade</code> :</p>
         <pre class="language-http"><code class="language-http">GET /chat HTTP/1.1
-Host: localhost:8080
+Host: localhost:3000
 Upgrade: websocket
 Connection: Upgrade
 Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
@@ -99,7 +99,7 @@ npm install --save-dev @types/ws</code></pre>
 import { createServer } from 'http';
 import express from 'express';
 
-const app = express();
+const app = express(); // + express.static, comme au chapitre 2
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
 
@@ -122,12 +122,13 @@ wss.on('connection', (ws: WebSocket) => {
   ws.on('error', (err) => console.error('Erreur :', err));
 });
 
-server.listen(8080);</code></pre>
+server.listen(3000); // HTTP et WebSocket sur le même port</code></pre>
     </section>
 
     <section>
         <h3>Client WebSocket natif (navigateur)</h3>
-        <pre class="language-typescript"><code class="language-typescript">const socket = new WebSocket('ws://localhost:8080');
+        <pre class="language-typescript"><code class="language-typescript">// Même hôte que la page (wss:// si la page est en HTTPS)
+const socket = new WebSocket(`ws://${location.host}`);
 
 socket.addEventListener('open', () => {
   console.log('Connecté au serveur WebSocket');
@@ -224,9 +225,12 @@ wss.on('connection', (ws: WebSocket) => {
                 <li>Afficher un <strong>message de bienvenue</strong> à chaque nouveau connecté</li>
                 <li>Notifier tous les clients lorsqu'un utilisateur se <strong>déconnecte</strong></li>
                 <li>Afficher le <strong>nombre de clients connectés</strong> mis à jour en temps réel</li>
-                <li>Ajouter des messages de type <strong>ping/pong</strong> pour détecter les connexions mortes</li>
+                <li>Détecter les connexions mortes avec les frames <strong>ping/pong</strong> natives du protocole (<code>ws.ping()</code> et l'événement <code>pong</code>)</li>
             </ol>
         </div>
+        <footer>
+            <a href="https://github.com/websockets/ws#how-to-detect-and-close-broken-connections" class="info" target="_blank">ws : détecter les connexions mortes</a>
+        </footer>
     </section>
 
 </section>
