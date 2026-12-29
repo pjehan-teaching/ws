@@ -87,6 +87,44 @@
     </section>
 
     <section>
+        <h3>Chronologie des techniques</h3>
+        <div class="timeline" style="--start: 1998; --end: 2027;">
+            <div class="timeline-row">
+                <span class="timeline-label">Polling</span>
+                <span class="timeline-track"><span class="timeline-bar" style="--from: 1999; --color: #268bd2; --full: 2005;">1999 · XMLHttpRequest, popularisé en 2005 (AJAX)</span></span>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">Long Polling</span>
+                <span class="timeline-track"><span class="timeline-bar" style="--from: 1999; --color: #2aa198; --full: 2006;">1999 · XMLHttpRequest, popularisé en 2006 (Comet)</span></span>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">Server-Sent Events</span>
+                <span class="timeline-track"><span class="timeline-bar" style="--from: 2006; --color: #d33682; --full: 2011;">2006 · Opera, 2011 · tous navigateurs</span></span>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">WebSocket</span>
+                <span class="timeline-track"><span class="timeline-bar" style="--from: 2011; --color: #6c71c4;">2011 · RFC 6455</span></span>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">Socket.io</span>
+                <span class="timeline-track"><span class="timeline-bar" style="--from: 2010; --color: #b58900;">2010</span></span>
+            </div>
+            <div class="timeline-row">
+                <span class="timeline-label">WebTransport</span>
+                <span class="timeline-track"><span class="timeline-note" style="--from: 2022;">2022 · Chrome, Baseline en 2026</span><span class="timeline-bar" style="--from: 2022; --color: #cb4b16; --full: 2026;"></span></span>
+            </div>
+            <div class="timeline-row timeline-axis">
+                <span></span>
+                <span class="timeline-track"><span style="--year: 2000;">2000</span><span style="--year: 2005;">2005</span><span style="--year: 2010;">2010</span><span style="--year: 2015;">2015</span><span style="--year: 2020;">2020</span><span style="--year: 2025;">2025</span></span>
+            </div>
+        </div>
+        <p>Ces techniques ne sont pas récentes : <mark>WebSocket fonctionne dans tous les navigateurs depuis plus de 15 ans</mark>.</p>
+        <footer>
+            <a href="https://caniuse.com/websockets" class="info" target="_blank">Can I use : WebSockets</a>
+        </footer>
+    </section>
+
+    <section>
         <h3>Mise en place de l'environnement</h3>
         <p>Nous allons utiliser <strong>Node.js</strong> et <strong>TypeScript</strong> tout au long de ce cours.</p>
         <p>Depuis <strong>Node.js 22.18</strong>, le TypeScript s'exécute nativement (sans <code>ts-node</code>) grâce au <em>type stripping</em> : vérifiez que votre version est à jour.</p>
