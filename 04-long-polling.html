@@ -23,53 +23,46 @@
 
     <section>
         <h3>File d'attente côté serveur</h3>
+        <p>Chaque requête en attente est représentée par un <strong>abonné</strong>, notifié à l'arrivée d'un message :</p>
         <pre class="language-typescript"><code class="language-typescript">import express, { type Request, type Response } from 'express';
 
 const app = express();
 app.use(express.json());
 
-export type Message = { id: number; text: string; author: string };
-type Subscriber = (data: Message) => void;
-const subscribers: Subscriber[] = [];
+type Message = { id: number; text: string; author: string };
+type Subscriber = (data: Message) =&gt; void;
+const subscribers = new Set&lt;Subscriber&gt;();
 const messages: Message[] = [];
 
-function notifySubscribers(data: Message): void {
-  const pending = subscribers.splice(0); // Copier la liste et vider le tableau
-  pending.forEach(resolve => resolve(data));
-}
-
-function waitForMessage(): Promise&lt;Message&gt; {
-  return new Promise(resolve => {
-    subscribers.push(resolve);
-  });
-}</code></pre>
+app.post('/api/messages', (req: Request, res: Response) =&gt; {
+  const message: Message = { id: Date.now(), ...req.body };
+  messages.push(message);
+  subscribers.forEach(notify =&gt; notify(message));
+  subscribers.clear();
+  res.status(201).json(message);
+});</code></pre>
     </section>
 
     <section>
         <h3>Endpoint long polling</h3>
-        <pre class="language-typescript"><code class="language-typescript">app.get('/api/long-poll', async (req: Request, res: Response) => {
-  const TIMEOUT = 30_000; // 30 secondes max
+        <pre class="language-typescript"><code class="language-typescript">app.get('/api/long-poll', (req: Request, res: Response) =&gt; {
+  const subscriber: Subscriber = (data) =&gt; res.json(data);
 
-  const timeoutPromise = new Promise&lt;null&gt;(resolve =>
-    setTimeout(() => resolve(null), TIMEOUT)
-  );
+  // Pas de nouvelles données au bout de 30 s : réponse vide
+  const timeoutId = setTimeout(() =&gt; {
+    subscribers.delete(subscriber);
+    res.status(204).end();
+  }, 30_000);
 
-  // Attendre soit un nouveau message, soit le timeout
-  const data = await Promise.race([waitForMessage(), timeoutPromise]);
+  subscribers.add(subscriber);
 
-  if (data === null) {
-    res.status(204).end(); // Pas de nouvelles données
-  } else {
-    res.json(data);
-  }
-});
-
-app.post('/api/messages', (req: Request, res: Response) => {
-  const message: Message = { id: Date.now(), ...req.body };
-  messages.push(message);
-  notifySubscribers(message);
-  res.status(201).json(message);
+  // Réponse envoyée ou client parti : on nettoie
+  res.on('close', () =&gt; {
+    clearTimeout(timeoutId);
+    subscribers.delete(subscriber);
+  });
 });</code></pre>
+        <p>Sans ce nettoyage, chaque requête expirée ou abandonnée resterait dans <code>subscribers</code> : <mark>fuite mémoire</mark> et écriture sur une réponse fermée.</p>
     </section>
 
     <section>
@@ -113,8 +106,10 @@ listenForMessages();</code></pre>
 
     listenForMessages();
   } catch (error) {
-    if ((error as Error).name !== 'AbortError') {
-      setTimeout(listenForMessages, 3000);
+    if ((error as Error).name === 'AbortError') {
+      listenForMessages(); // Requête expirée : relancer aussitôt
+    } else {
+      setTimeout(listenForMessages, 3000); // Erreur réseau
     }
   }
 }</code></pre>
@@ -137,12 +132,12 @@ listenForMessages();</code></pre>
                 <tr>
                     <td>Latence</td>
                     <td>= intervalle (ex: 2s)</td>
-                    <td>Quasi nulle</td>
+                    <td>Faible (réponse immédiate)</td>
                 </tr>
                 <tr>
                     <td>Requêtes inutiles</td>
                     <td>Nombreuses</td>
-                    <td>Aucune</td>
+                    <td>Rares (une réponse vide par timeout)</td>
                 </tr>
                 <tr>
                     <td>Connexions ouvertes</td>
