@@ -1,5 +1,27 @@
 .reveal {
 
+    mark {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, #FFC77D 40%);
+        color: inherit;
+        padding: 0 0.1em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    // Encadré clair (revealexpress le dessine en fond sombre par défaut)
+    .block {
+        background-color: #eee8d5;
+        border-radius: 0.2em;
+        padding: 0.4em 0.8em;
+        h4 {
+            color: #268bd2;
+            margin-top: 0;
+        }
+        p:last-child {
+            margin-bottom: 0;
+        }
+    }
+
     pre[class*="language-"] {
         width: 100%;
         box-sizing: border-box;
