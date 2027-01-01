@@ -161,6 +161,28 @@ npm install @fails-components/webtransport-transport-http3-quiche</code></pre>
         <footer>
             <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebTransport/WebTransport#servercertificatehashes" class="info" target="_blank">MDN : serverCertificateHashes</a>
         </footer>
+        <dialog class="more-info" data-title="Les paramètres de la commande openssl">
+            <table style="font-size: 0.85em;">
+                <thead>
+                    <tr><th>Paramètre</th><th>Rôle</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>req</code></td><td>Gère les demandes de certificat</td></tr>
+                    <tr><td><code>-x509</code></td><td>Produit directement un certificat <strong>auto-signé</strong>, sans passer par une autorité</td></tr>
+                    <tr><td><code>-newkey ec</code></td><td>Génère aussi une clé privée, de type courbe elliptique (EC)</td></tr>
+                    <tr><td><code>-pkeyopt ec_paramgen_curve:prime256v1</code></td><td>Choisit la courbe : <code>prime256v1</code> est le nom de <strong>P-256</strong> dans OpenSSL</td></tr>
+                    <tr><td><code>-nodes</code></td><td>Ne chiffre pas la clé privée : le serveur démarre sans mot de passe (<code>-noenc</code> depuis OpenSSL 3)</td></tr>
+                    <tr><td><code>-keyout key.pem</code></td><td>Fichier de la <strong>clé privée</strong>, à garder secrète</td></tr>
+                    <tr><td><code>-out cert.pem</code></td><td>Fichier du <strong>certificat</strong>, public</td></tr>
+                    <tr><td><code>-days 10</code></td><td>Durée de validité, en jours</td></tr>
+                    <tr><td><code>-subj "/CN=localhost"</code></td><td>Identité du certificat ; évite les questions interactives</td></tr>
+                    <tr><td><code>-addext "subjectAltName=…"</code></td><td>Adresses et domaines couverts par le certificat (SAN)</td></tr>
+                </tbody>
+            </table>
+            <p>Les navigateurs ignorent le CN et ne lisent que le <strong>SAN</strong>. Avec <code>serverCertificateHashes</code>, ils vérifient l'empreinte du certificat, pas son nom.</p>
+            <p>Pour afficher le contenu du certificat :</p>
+            <pre class="language-shell"><code class="language-shell">openssl x509 -in cert.pem -noout -text</code></pre>
+        </dialog>
     </section>
 
     <section>
