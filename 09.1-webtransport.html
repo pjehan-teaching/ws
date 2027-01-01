@@ -314,7 +314,8 @@ async function relayDatagrams(session: WebTransportSession) {
     const { done, value } = await reader.read();
     if (done) break;
     for (const [other, writer] of writers) {
-      if (other !== session) writer.write(value).catch(() =&gt; {}); // session fermée : datagramme perdu
+      if (other === session) continue; // pas de renvoi à l'expéditeur
+      writer.write(value).catch(() =&gt; {}); // session fermée : datagramme perdu
     }
   }
 }</code></pre>
