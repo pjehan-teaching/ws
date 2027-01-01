@@ -141,6 +141,44 @@
     </section>
 
     <section>
+        <h3>Vue d'ensemble du chat</h3>
+        <svg class="wt-overview" viewBox="0 0 960 530" role="img" aria-label="Échanges entre le client A, le serveur et le client B : chargement de la page, ouverture de la session, envoi d'un message puis d'une position de curseur">
+            <line class="wt-life" x1="245" y1="40" x2="245" y2="530"/><rect class="wt-head" x="165" y="0" width="160" height="40" rx="8"/><text class="wt-head-text" x="245" y="27">Client A</text>
+            <line class="wt-life" x1="545" y1="40" x2="545" y2="530"/><rect class="wt-head" x="465" y="0" width="160" height="40" rx="8"/><text class="wt-head-text" x="545" y="27">Serveur</text>
+            <line class="wt-life" x1="845" y1="40" x2="845" y2="530"/><rect class="wt-head" x="765" y="0" width="160" height="40" rx="8"/><text class="wt-head-text" x="845" y="27">Client B</text>
+            <g class="fragment wt-page">
+                <text class="wt-step" x="0" y="88">1. Page</text><text class="wt-sub" x="0" y="108">HTTP, TCP 3000</text>
+                <line class="wt-arrow" x1="249" y1="88" x2="533" y2="88"/><polygon points="541,88 529,82 529,94"/><text x="395" y="80"><tspan class="wt-code">GET /</tspan> et <tspan class="wt-code">/api/cert-hash</tspan></text>
+                <line class="wt-arrow" x1="541" y1="122" x2="257" y2="122"/><polygon points="249,122 261,116 261,128"/><text x="395" y="114">page et empreinte</text>
+            </g>
+            <g class="fragment wt-session">
+                <text class="wt-step" x="0" y="172">2. Session</text><text class="wt-sub" x="0" y="192">QUIC, UDP 4433</text>
+                <line class="wt-arrow" x1="249" y1="172" x2="533" y2="172"/><polygon points="541,172 529,166 529,178"/><text x="395" y="164"><tspan class="wt-code">connect()</tspan></text>
+                <rect class="wt-pill" x="447" y="183" width="196" height="26" rx="6"/><text class="wt-pill-text" x="545" y="201">handleSession()</text>
+                <text class="wt-note" x="845" y="182">étapes 1 et 2</text><text class="wt-note" x="845" y="202">identiques</text>
+            </g>
+            <g class="fragment wt-message">
+                <text class="wt-step" x="0" y="254">3. Message</text><text class="wt-sub" x="0" y="274">un flux, fiable</text>
+                <line class="wt-arrow" x1="249" y1="254" x2="533" y2="254"/><polygon points="541,254 529,248 529,260"/><text x="395" y="246"><tspan class="wt-code">sendMessage()</tspan></text>
+                <rect class="wt-pill" x="447" y="265" width="196" height="26" rx="6"/><text class="wt-pill-text" x="545" y="283">receiveMessages()</text>
+                <rect class="wt-pill" x="447" y="295" width="196" height="26" rx="6"/><text class="wt-pill-text" x="545" y="313">broadcast()</text>
+                <line class="wt-arrow" x1="541" y1="344" x2="257" y2="344"/><polygon points="249,344 261,338 261,350"/><text x="395" y="336"><tspan class="wt-code">sendText()</tspan></text>
+                <line class="wt-arrow" x1="549" y1="344" x2="833" y2="344"/><polygon points="841,344 829,338 829,350"/><text x="695" y="336"><tspan class="wt-code">sendText()</tspan></text>
+                <rect class="wt-pill" x="147" y="355" width="196" height="26" rx="6"/><text class="wt-pill-text" x="245" y="373">receiveMessages()</text>
+                <rect class="wt-pill" x="747" y="355" width="196" height="26" rx="6"/><text class="wt-pill-text" x="845" y="373">receiveMessages()</text>
+            </g>
+            <g class="fragment wt-datagram">
+                <text class="wt-step" x="0" y="426">4. Curseur</text><text class="wt-sub" x="0" y="446">datagramme, sans</text>
+                <text class="wt-sub" x="0" y="466">garantie</text>
+                <line class="wt-arrow wt-dashed" x1="249" y1="426" x2="533" y2="426"/><polygon points="541,426 529,420 529,432"/><text x="395" y="418"><tspan class="wt-code">sendPositions()</tspan></text>
+                <rect class="wt-pill" x="447" y="437" width="196" height="26" rx="6"/><text class="wt-pill-text" x="545" y="455">relayDatagrams()</text>
+                <line class="wt-arrow wt-dashed" x1="549" y1="486" x2="833" y2="486"/><polygon points="841,486 829,480 829,492"/><text x="695" y="478"><tspan class="wt-code">writer.write()</tspan></text>
+                <rect class="wt-pill" x="747" y="497" width="196" height="26" rx="6"/><text class="wt-pill-text" x="845" y="515">receivePositions()</text>
+            </g>
+        </svg>
+    </section>
+
+    <section>
         <h3>Côté serveur : la bibliothèque</h3>
         <p>Node.js ne propose pas encore de serveur WebTransport natif. On utilise <code>@fails-components/webtransport</code>, avec son module natif HTTP/3 :</p>
         <pre class="language-shell"><code class="language-shell">npm install @fails-components/webtransport

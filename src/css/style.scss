@@ -232,4 +232,67 @@
     .hol-text-b { color: #268bd2; }
     .hol-text-c { color: #657b00; }
 
+    // Schéma d'ensemble du chat WebTransport : une couleur (--color) par étape
+    .wt-overview {
+        display: block;
+        width: 100%;
+        text {
+            font-size: 17px;
+            text-anchor: middle;
+            fill: #586e75;
+        }
+        .wt-life {
+            stroke: #93a1a1;
+            stroke-width: 2;
+        }
+        .wt-head {
+            fill: #002b36;
+        }
+        .wt-head-text {
+            fill: #fdf6e3;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .wt-page { --color: #586e75; }
+        .wt-session { --color: #6c71c4; }
+        .wt-message { --color: #268bd2; }
+        .wt-datagram { --color: #cb4b16; }
+        .wt-arrow {
+            stroke: var(--color);
+            stroke-width: 3;
+        }
+        .wt-dashed {
+            stroke-dasharray: 8 6;
+        }
+        polygon,
+        .wt-pill {
+            fill: var(--color);
+        }
+        .wt-code,
+        .wt-pill-text {
+            font-family: monospace;
+            font-size: 16px;
+        }
+        .wt-pill-text {
+            fill: #fdf6e3;
+        }
+        .wt-step {
+            text-anchor: start;
+            font-size: 20px;
+            font-weight: bold;
+            fill: var(--color);
+        }
+        .wt-sub {
+            text-anchor: start;
+            font-size: 15px;
+        }
+        // Le contour couvre la ligne de vie derrière le texte
+        .wt-note {
+            font-style: italic;
+            paint-order: stroke;
+            stroke: #fdf6e3;
+            stroke-width: 6px;
+        }
+    }
+
 }
