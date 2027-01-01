@@ -236,7 +236,7 @@ console.log('Serveur WebTransport prêt sur le port UDP 4433');</code></pre>
     <section>
         <h3>Accepter les sessions</h3>
         <p>Chaque connexion d'un navigateur est une <strong>session</strong>. <code>sessionStream()</code> renvoie un flux de sessions pour un chemin donné :</p>
-        <pre class="language-typescript"><code class="language-typescript">// En fin de fichier : cette boucle ne se termine jamais
+        <pre class="language-typescript"><code class="language-typescript">// À placer en fin de fichier : la boucle tourne jusqu'à l'arrêt du serveur
 const sessions = new Set&lt;WebTransportSession&gt;();
 const sessionReader = (await server.sessionStream('/chat')).getReader();
 
