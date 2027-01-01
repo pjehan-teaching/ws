@@ -55,6 +55,60 @@
     </section>
 
     <section>
+        <h3>Blocage en tête de ligne</h3>
+        <p>Une connexion transporte trois flux indépendants : <strong class="hol-text-a">A</strong>, <strong class="hol-text-b">B</strong> et <strong class="hol-text-c">C</strong>. Que se passe-t-il si le paquet A1 se perd ?</p>
+        <div class="hol">
+            <div class="hol-lane hol-head">
+                <div class="hol-label"></div>
+                <div class="hol-track">
+                    <span class="hol-server">Serveur</span>
+                    <span class="hol-network">Réseau</span>
+                    <span class="hol-buffer">Tampon du client</span>
+                    <span class="hol-app">Application</span>
+                </div>
+            </div>
+            <div class="hol-lane hol-tcp">
+                <div class="hol-label">TCP</div>
+                <div class="hol-track">
+                    <div class="hol-zone hol-server"></div>
+                    <div class="hol-zone hol-buffer"></div>
+                    <div class="hol-zone hol-app"></div>
+                    <span class="hol-packet hol-a hol-lost" style="--i: 0;">A1</span>
+                    <span class="hol-packet hol-b" style="--i: 1;">B1</span>
+                    <span class="hol-packet hol-c" style="--i: 2;">C1</span>
+                    <span class="hol-packet hol-a" style="--i: 3;">A2</span>
+                    <span class="hol-packet hol-b" style="--i: 4;">B2</span>
+                    <span class="hol-packet hol-c" style="--i: 5;">C2</span>
+                    <span class="hol-packet hol-a hol-resent" style="--i: 0;">A1</span>
+                </div>
+            </div>
+            <div class="hol-lane hol-quic">
+                <div class="hol-label">QUIC</div>
+                <div class="hol-track">
+                    <div class="hol-zone hol-server"></div>
+                    <div class="hol-zone hol-buffer"></div>
+                    <div class="hol-zone hol-app"></div>
+                    <span class="hol-packet hol-a hol-lost" style="--i: 0;">A1</span>
+                    <span class="hol-packet hol-b" style="--i: 1;">B1</span>
+                    <span class="hol-packet hol-c" style="--i: 2;">C1</span>
+                    <span class="hol-packet hol-a" style="--i: 3;">A2</span>
+                    <span class="hol-packet hol-b" style="--i: 4;">B2</span>
+                    <span class="hol-packet hol-c" style="--i: 5;">C2</span>
+                    <span class="hol-packet hol-a hol-resent" style="--i: 0;">A1</span>
+                </div>
+            </div>
+            <ol class="hol-steps">
+                <li class="fragment">Les paquets partent, <strong>A1 se perd</strong> en route. Les autres arrivent.</li>
+                <li class="fragment">TCP retient <strong>tout</strong> : il livre dans l'ordre. QUIC livre B et C, <strong>seul A attend</strong>.</li>
+                <li class="fragment">A1 est renvoyé : TCP débloque les <strong>trois</strong> flux, QUIC seulement A.</li>
+            </ol>
+        </div>
+        <footer>
+            <a href="https://www.rfc-editor.org/rfc/rfc9000#section-2" class="info" target="_blank">RFC 9000 : les flux de QUIC</a>
+        </footer>
+    </section>
+
+    <section>
         <h3>WebSocket ou WebTransport ?</h3>
         <table>
             <thead>

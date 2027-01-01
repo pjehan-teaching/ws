@@ -104,4 +104,132 @@
         }
     }
 
+    // Animation TCP / QUIC (head-of-line blocking), sans JS : chaque étape visible de
+    // .hol-steps déplace les paquets. --i : ordre d'envoi, le premier est le plus à droite.
+    .hol {
+        --server: 0%;
+        --network: 29%;
+        --buffer: 43%;
+        --app: 72%;
+        --zone: 28%;
+        margin: 0.6em 0;
+
+        .hol-lane {
+            display: grid;
+            grid-template-columns: 3.5em 1fr;
+            align-items: center;
+            font-size: 0.7em;
+            margin-bottom: 0.6em;
+        }
+        .hol-label {
+            font-weight: bold;
+        }
+        .hol-track {
+            position: relative;
+            height: 2.8em;
+        }
+        .hol-head {
+            margin-bottom: 0.2em;
+            .hol-track {
+                height: 1.4em;
+                font-size: 0.85em;
+            }
+            span {
+                position: absolute;
+                width: var(--zone);
+                text-align: center;
+            }
+            .hol-network {
+                left: var(--zone);
+                width: calc(var(--buffer) - var(--zone));
+            }
+        }
+        .hol-server { left: var(--server); }
+        .hol-buffer { left: var(--buffer); }
+        .hol-app { left: var(--app); }
+        .hol-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: var(--zone);
+            box-sizing: border-box;
+            border-radius: 0.3em;
+            background: #eee8d5;
+            &.hol-buffer {
+                background: none;
+                border: 2px dashed #93a1a1;
+            }
+        }
+
+        .hol-packet {
+            --at: var(--server);
+            position: absolute;
+            left: calc(var(--at) + 0.9% + (5 - var(--i)) * 4.45%);
+            width: 4%;
+            height: 2em;
+            line-height: 2em;
+            text-align: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            border-radius: 0.2em;
+            color: #fdf6e3;
+            background: var(--color);
+            top: 0.75em;
+            transition: left 0.9s ease-in-out, opacity 0.3s;
+        }
+        .hol-a { --color: #d33682; }
+        .hol-b { --color: #268bd2; }
+        .hol-c { --color: #657b00; }
+        .hol-resent { opacity: 0; }
+
+        // Étape 1 : départ échelonné, A1 s'arrête sur le réseau
+        &:has(.hol-steps li:nth-child(1).visible) {
+            .hol-packet:not(.hol-resent) {
+                --at: var(--buffer);
+                transition-delay: calc(var(--i) * 0.2s);
+            }
+            .hol-packet.hol-lost {
+                left: calc(var(--network) + 4.5%);
+                color: #dc322f;
+                background: none;
+                outline: 2px dashed #dc322f;
+                text-decoration: line-through;
+                transition: left 0.5s ease-out, color 0.2s 0.5s, background 0.2s 0.5s, outline 0.2s 0.5s;
+            }
+        }
+        // Étape 2 : QUIC livre les flux complets
+        &:has(.hol-steps li:nth-child(2).visible) .hol-quic .hol-packet:is(.hol-b, .hol-c) {
+            --at: var(--app);
+        }
+        // Étape 3 : A1 est renvoyé, puis ce qui l'attendait est livré
+        &:has(.hol-steps li:nth-child(3).visible) {
+            .hol-packet.hol-resent {
+                --at: var(--app);
+                opacity: 1;
+                transition: left 1.6s ease-in-out 0.3s, opacity 0.3s;
+            }
+            .hol-packet.hol-lost {
+                opacity: 0.35;
+            }
+            .hol-tcp .hol-packet:not(.hol-resent, .hol-lost),
+            .hol-quic .hol-a:not(.hol-resent, .hol-lost) {
+                --at: var(--app);
+                transition-delay: calc(1.4s + var(--i) * 0.1s);
+            }
+        }
+
+        .hol-steps {
+            font-size: 0.8em;
+            margin-top: 0.8em;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hol-packet {
+                transition: none !important;
+            }
+        }
+    }
+    .hol-text-a { color: #d33682; }
+    .hol-text-b { color: #268bd2; }
+    .hol-text-c { color: #657b00; }
+
 }
